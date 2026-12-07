@@ -1,0 +1,63 @@
+name: Release
+
+# Template only. Picks the next vMAJOR.MINOR.PATCH number, so it is never typed by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'patch: fixes and chores. minor: new features. major: a kit needs manual changes.'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'atriganguly/media-kit-builder-plus' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the code before releasing it
+        run: |
+          npm ci
+          npm run check:data
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run generate:pdf
+
+      - name: Publish the next version
+        env:
+          BUMP: ${{ inputs.bump }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # version-begin
+          last=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          last=${last:-v0.0.0}
+          if [ "$(git rev-parse -q --verify "$last^{commit}")" = "$(git rev-parse HEAD)" ]; then
+            echo "::error::Nothing new since $last."
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<< "${last#v}"
+          case "$BUMP" in
+            major) next="v$((major + 1)).0.0" ;;
+            minor) next="v$major.$((minor + 1)).0" ;;
+            *)     next="v$major.$minor.$((patch + 1))" ;;
+          esac
+          # version-end
+          gh release create "$next" --target "$GITHUB_SHA" --title "$next" --generate-notes
