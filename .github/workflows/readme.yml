@@ -1,0 +1,36 @@
+name: readme
+
+# Template only: personal copies receive this file but skip the job.
+
+on:
+  pull_request:
+    paths:
+      - README.md
+      - docs/repo-facts.json
+      - scripts/readme/**
+      - package.json
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    if: github.repository == 'atriganguly/media-kit-builder-plus'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Generated blocks are current
+        run: python scripts/readme/readme_gen.py --check
+      - name: Lint
+        run: python scripts/readme/readme_lint.py --strict
+      - name: Run verified commands
+        run: python scripts/readme/readme_verify.py --run

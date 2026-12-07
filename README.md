@@ -1,115 +1,177 @@
+<!-- readme-standard: 1.0 -->
 # Media Kit Builder Plus
 
-A fast, static media kit website with a one-click **PDF export**, hosted entirely on free GitHub services (GitHub Pages + GitHub Actions). No servers, no database, no paid tools.
+Media Kit Builder Plus is a template for a one-page creator media kit website with a PDF copy, hosted on GitHub Pages.
 
-- **Live site:** `https://<github-username>.github.io/<repo-name>/` (e.g. `https://atriganguly.github.io/media-kit-builder-plus/`)
-- **Canonical PDF:** `.../media-kit.pdf` (rebuilt automatically on every push)
-- **Custom PDF:** the "Export Custom View (PDF)" button prints the filtered view (a chosen vertical, rates shown/hidden, a selected package) through the browser's "Save as PDF".
+[![Deploy](https://github.com/atriganguly/media-kit-builder-plus/actions/workflows/deploy.yml/badge.svg)](https://github.com/atriganguly/media-kit-builder-plus/actions/workflows/deploy.yml)
 
-Stack: React 19, TypeScript, Vite, Tailwind CSS 3.4. Content comes from one JSON file.
+Start here: [What it is](#what-it-is) for everyone, [Quick start](#quick-start) to run it, [Usage](#usage) to make it yours, [For agents](#for-agents) for AI agents.
 
-> The repo ships with a **demo persona**. Read [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) before sharing it.
+## What it is
+
+A media kit is the page a creator sends to a brand to show who they are, who follows them and what they offer. This template turns one file of content into that page and a matching PDF, for creators and the people who set it up for them. It ships with an invented sample creator, so work through the [launch checklist](LAUNCH_CHECKLIST.md) before sharing it. You can [see the sample site](https://atriganguly.github.io/media-kit-builder-plus/).
+
+## Status
+
+<!-- generated:status start -->
+**Stage:** stable. Released and available to copy; it ships with sample content that must be replaced before sharing. Last verified: 2026-12-08.
+<!-- generated:status end -->
+
+<!-- generated:ledger start -->
+| Works today | Not yet | Will not do |
+| --- | --- | --- |
+| Build the site and an A4 PDF from one content file |  | Run a server or database |
+| Choose between six designs |  | Keep published rates private |
+| Edit content and photos from the page itself, when an admin key is set |  |  |
+| Update personal copies from the latest release |  |  |
+<!-- generated:ledger end -->
 
 ## Quick start
 
-Requires Node 22.18 or newer (`.nvmrc` pins 24).
+Requires Node 22.18 or newer (`.nvmrc` pins the version CI uses).
+
+```bash verify
+npm ci
+npm run check:data
+npm test
+```
+
+The content check and the tests pass. Then start the local site and open the address it prints:
 
 ```bash
-npm install
-npm run dev          # http://localhost:5173
-npm test             # dependency-free node --test suite (CI runs it too)
-npm run check:data   # validates ids, references and local images in kit.data.json
+npm run dev
 ```
 
-## Editing content (no coding needed)
+## Usage
 
-Everything on the page comes from [`src/data/kit.data.json`](src/data/kit.data.json): bio, metrics, case studies, partners, rates, contact, and the page title / link preview. You can edit it straight on github.com (pencil icon -> commit to `main`); the site and PDF rebuild in about 2 minutes. The build fails with a clear error if a field is mistyped, so a broken edit never goes live.
+### Edit the content
 
-Images: put files in `public/images/` and reference them as `"./images/photo.jpg"` (relative path, no leading `/`).
+The content of the page, including its title and link preview, comes from [src/data/kit.data.json](src/data/kit.data.json). You can edit it on github.com and commit to `main`, which rebuilds the site and the PDF. A mistyped field fails the build (type check and content check in CI), so the broken edit is not published.
 
-## Deploying to GitHub Pages
+Put images in `public/images/` and reference them with a relative path such as `"./images/photo.jpg"`.
 
-1. Create a **public** repository and push this code to `main`. (Free GitHub accounts can only use Pages on public repos, so everything in the repo, including rates, is publicly readable.)
-2. **Settings -> Pages -> Build and deployment -> Source: GitHub Actions.**
-3. Push (or **Actions -> Build & Deploy Media Kit -> Run workflow**). The workflow installs, validates the data, runs the tests and launch guard, type-checks, builds, renders `media-kit.pdf` and `og-image.png` with headless Chromium, and publishes `dist/`.
+### Publish on GitHub Pages
 
-Pull requests run a build + PDF check and attach the PDF as a downloadable artifact.
+1. Create a copy of this repository and keep it public if you use a free GitHub account. Everything in it, including rates, is then publicly readable.
+2. Open **Settings -> Pages -> Build and deployment** and set **Source** to **GitHub Actions**.
+3. Push to `main`, or run **Actions -> Build & Deploy Media Kit -> Run workflow**.
 
-## Updating personal copies
+The site appears at `https://USERNAME.github.io/REPOSITORY/`.
 
-Personal kits are copies of this repository. [`sync-template.yml`](.github/workflows/sync-template.yml) runs in each copy (daily, or **Actions -> Sync from template -> Run workflow**) and applies the latest **release** of this repository. It replaces all code but keeps `src/data/kit.data.json`, `public/images/` and `public/CNAME`, and publishes only if the checks and build pass with that kit's content.
-
-- Each copy needs a `SYNC_TOKEN` secret: a fine-grained token for that copy with **Contents** and **Workflows** read and write. Renew it before it expires.
-- Make code changes here only; edits to code in a copy are overwritten.
-- New data fields must be optional or have defaults, or older kits will fail the checks and stay on their current version.
-- GitHub may pause the daily schedule after 60 days without repository activity; re-enable it in the Actions tab.
-
-After a successful update the copy gets the same version tag. Copies do not run pull request checks, releases or Dependabot updates.
-
-### Versions and releases
-
-Versions are `vMAJOR.MINOR.PATCH` ([Semantic Versioning](https://semver.org)):
-
-| Part | Use it when | Example |
-|---|---|---|
-| MAJOR | A copy needs manual action: incompatible data format, new required secret or setting, removed design | `v1.4.2` -> `v2.0.0` |
-| MINOR | A new feature that existing kits work with unchanged | `v1.4.2` -> `v1.5.0` |
-| PATCH | Bug fixes, dependency updates, chores, docs | `v1.4.2` -> `v1.4.3` |
-
-To ship an update, push to `main`, then **Actions -> Release -> Run workflow** and pick the part, or run `gh workflow run release.yml -f bump=patch`. Do not create, move or delete version tags by hand.
-
-## PDF export
+### Share a PDF
 
 | Need | How |
-|---|---|
-| Share the standard kit | Send the link, or the file from `.../media-kit.pdf`. It is regenerated on every deploy (A4, vector, selectable text) |
-| Tailored version (one vertical, chosen package, rates hidden) | Set the filters on the page and click **Export Custom View (PDF)** -> choose *Save as PDF*, margins *Default*, enable *Background graphics* |
-| Refresh the PDF without changing anything | Actions -> Run workflow |
-| Local PDF | `npm run build:full` -> `dist/media-kit.pdf` (first time: `npx playwright install chromium`) |
+| --- | --- |
+| The standard kit | Send the site link, or the `media-kit.pdf` file under it. Each deploy rebuilds it as an A4 PDF with selectable text |
+| A tailored version (one topic, a chosen package, rates hidden) | Set the filters on the page, click **Export Custom View (PDF)**, choose *Save as PDF* with default margins and background graphics on |
+| A local PDF | Run `npx playwright install chromium` once, then `npm run build:full`. The file is `dist/media-kit.pdf` |
 
-## Rates visibility (read this)
+### Choose a design
 
-`pricing.defaultPublicVisible` and the URL override (`?rates=false` / `?rates=true`) control **what is displayed**, which is handy for sending a rate-free link to a brand or an agency. They are **not security**: the rates are still in the public repo and the JavaScript bundle. If rates must be truly private, remove the numbers from `kit.data.json` and share them by email.
+Set the design in the editor's **Design** tab, or with `meta.template`: `editorial`, `bold`, `clean`, `maison`, `hearth` or `kindred`. The `maison`, `hearth` and `kindred` designs also offer colour palettes (`meta.palette`).
 
-Optional remote flag: set `pricing.remoteFlagUrl` to the raw URL of a public GitHub Gist containing `{ "publicRatesEnabled": false }` to flip visibility without a redeploy. Leave it empty to disable. Rates stay hidden behind a placeholder until the flag loads (1.5 s timeout), so there is no flash of content.
+With demo mode off, changing the design keeps your content. With demo mode on, it swaps in the new design's sample content. Optional extra pages (story, testimonials, a wall of Instagram posts) live in the `expanded` block.
 
-## Optional extras
+`npm run generate:previews` renders each design's sample kit to `dist/previews/` after a build.
 
-- **Custom domain:** add the domain in Settings -> Pages and a `public/CNAME` file containing it. Update `meta.liveUrl`.
-- **Transfer to your friend's account:** Settings -> Danger zone -> Transfer. The Pages URL changes; CI picks up the new URL automatically (update `meta.liveUrl` for local builds).
-- **Analytics:** GoatCounter or Cloudflare Web Analytics are free and cookie-free; add their script tag via the `kit-head-meta` plugin in `vite.config.ts`.
-- **License:** none is included on purpose, so the photos, copy and data stay "all rights reserved". Add one only if you intend to open-source the template.
+### Edit from the page
 
-## Project layout
+The in-page editor changes the content file and `public/images/`, then publishes them as one commit.
 
+1. Set `ADMIN_KEY` to a long random passphrase (see [Configuration](#configuration)).
+2. Open the site, click **Admin login** (or add `#admin` to the address) and enter the key.
+3. Edit, check the problems panel, then open **Go live**.
+<!-- readme-lint-ignore: weak-word -->
+4. Paste a fine-grained GitHub token for this repository only (Contents: read and write), click **Unlock publishing**, then **Go live**.
+
+Photos are redrawn in the browser before upload: they are resized to at most 2000 px and lose camera and location details, while GIFs are uploaded unchanged. If the site changed after your draft began, the editor asks whether to load the latest version or replace it with yours.
+
+The admin key only hides the editor, because its salted hash ships with the site. Write access comes from the token, which stays in memory. Drafts stay in the browser's local storage until you publish or discard them.
+
+## Configuration
+
+| Name | Purpose | Required | Default |
+| --- | --- | --- | --- |
+| `ADMIN_KEY` | Shows the in-page editor. Set it as a repository secret, or in `.env.local` | No | Empty, editor hidden |
+| `VITE_SITE_URL` | Public address of the site, for link previews and the QR code. The deploy workflow sets it | No | `meta.liveUrl` |
+| `VITE_GH_REPO` | `owner/repo` the editor publishes to. The deploy workflow sets it | No | Empty |
+| `VITE_GH_BRANCH` | Branch the editor publishes to. The deploy workflow sets it | No | `main` |
+| `SYNC_TOKEN` | Repository secret that turns on updates in a [personal copy](#update-personal-copies) | No | Empty, updates off |
+
+[.env.example](.env.example) lists the local ones. Values prefixed `VITE_` are embedded in the public site, so keep secrets out of them.
+
+### Rates visibility
+
+`pricing.defaultPublicVisible` and the address options `?rates=false` and `?rates=true` control what the page displays, which helps when sending a rate-free link. The rates remain readable in the repository and in the site's files. To keep rates private, remove the numbers from the content file and send them by email.
+
+To change visibility without a redeploy, set `pricing.remoteFlagUrl` to the raw address of a public GitHub Gist containing `{ "publicRatesEnabled": false }`. Rates stay behind a placeholder while the flag loads, with a 1.5 second timeout.
+
+### Domain, account and analytics
+
+- For a custom domain, add it under **Settings -> Pages**, add a `public/CNAME` file containing it, and update `meta.liveUrl`.
+- To move the kit to another account, use **Settings -> Danger zone -> Transfer**. The Pages address changes, so update `meta.liveUrl`.
+- The site's content security policy blocks third-party scripts. Adding analytics means changing [src/utils/csp.ts](src/utils/csp.ts) as well.
+
+## How it works
+
+The site is a static React and TypeScript page built with Vite and styled with Tailwind CSS. On a push to `main`, GitHub Actions checks the content, runs the tests, builds the site, renders the PDF and the link-preview image in headless Chromium, and publishes `dist/` to GitHub Pages. Pull requests run the build and attach the PDF for download.
+
+## Repo map
+
+```text
+src/data/kit.data.json    all content
+src/types/mediaKit.ts     content schema
+src/components/           page sections
+src/templates/            designs and colour palettes
+src/admin/                in-page editor
+src/styles/print.css      PDF and print rules
+scripts/                  PDF generation, content and launch checks, README tools
+tests/                    unit tests
+docs/                     further documentation
+.github/workflows/        deploy, pull request checks, release, template sync, README check
 ```
-src/data/kit.data.json   all content (single source of truth)
-src/types/mediaKit.ts    schema
-src/components/          page sections
-src/templates/           designs (theme, layout, headings, sample kit) and palettes; see AGENTS.md rule 10
-docs/DATA_AND_EDITOR.md  data model additions, editor-safe rules, palettes
-src/styles/print.css     PDF/print rules
-scripts/generate-pdf.mjs PDF + OG image (Playwright)
-scripts/check-launch.mjs placeholder guard
-scripts/check-data.ts    data integrity check
-tests/                   unit tests (node --test)
-.github/workflows/       deploy (Pages) and CI (PRs)
-```
 
-For AI coding agents see [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md).
+## For agents
 
-## Designs
+Canonical rules are in [AGENTS.md](AGENTS.md).
 
-The look of the kit is a selectable **design** (`meta.template`: `editorial`, `bold`, `clean`, `maison`, `hearth`, `kindred`). Creators pick one in the editor's **Design** tab and see it live; the wine-family designs (`maison`, `hearth`, `kindred`) also offer a choice of **colour palettes** (`meta.palette`). With demo mode off, changing the design never touches your content; with demo mode on, it swaps in the new design's sample content. `npm run generate:previews` renders each design's sample kit (and palette variants) to `dist/previews/` for print review and prints page counts (CI uploads them on pull requests). Optional extra pages (story, testimonials, content wall with Instagram posts) live in the shared `expanded` block. To add a design or palette see AGENTS.md rule 10 and [docs/DATA_AND_EDITOR.md](docs/DATA_AND_EDITOR.md).
+| Task | Command |
+| --- | --- |
+| Install | `npm ci` |
+| Type check | `npm run typecheck` |
+| Test | `npm test` |
+| Content check | `npm run check:data` |
+| Build with PDF | `npm run build:full` |
+| README check | `python scripts/readme/readme_lint.py --strict` |
 
-## Admin editor
+- Keep content in `src/data/kit.data.json`.
+- Add no server or database.
+- Update this README when documented behaviour changes.
 
-An optional in-page editor (footer "Admin login") edits `src/data/kit.data.json` and `public/images/` live and publishes them as a single GitHub commit, which redeploys the site.
+## Develop
 
-1. Set a long random passphrase as the `ADMIN_KEY` repository secret (Settings -> Secrets and variables -> Actions) and, for local use, in `.env.local`. Without it the editor is not shown.
-2. Open the site, click **Admin login**, enter the key (or open `#admin`).
-3. Edit content/images, review the problems panel, then in **Go live** paste a fine-grained GitHub token (this repo only, Contents: Read and write), **Unlock publishing**, and **Go live**.
+Run the commands under [For agents](#for-agents) before pushing. After a layout change, open the PDF and check each page.
 
-Photos are redrawn in the browser before upload (resized to at most 2000 px, with camera and location details removed; GIFs are uploaded unchanged). If the site changed after your draft began, the editor asks whether to load the latest version or replace it with yours.
+### Update personal copies
 
-Security notes: the key is shipped only as a salted hash, so it gates the UI but is not access control (use a long random key). The token stays in memory and is never stored. Drafts are kept in your browser's localStorage until published or discarded.
+Personal kits are copies of this repository. The [sync workflow](.github/workflows/sync-template.yml) runs in each copy daily, or from **Actions -> Sync from template -> Run workflow**, and applies the latest release. It replaces the code, keeps `src/data/kit.data.json`, `public/images/` and `public/CNAME`, and publishes if the checks and build pass with that kit's content.
+
+- Each copy needs a `SYNC_TOKEN` secret: a fine-grained token for that copy with Contents and Workflows read and write. Renew it before it expires.
+- Make code changes in this repository, because an update overwrites code edits in a copy.
+- Make new data fields optional or give them defaults, or older kits fail the checks and stay on their current version.
+- GitHub may pause the daily schedule after 60 days without repository activity. Re-enable it in the Actions tab.
+
+Releasing a new version is described in [docs/RELEASING.md](docs/RELEASING.md).
+
+## Docs
+
+| Doc | For |
+| --- | --- |
+| [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | Anyone about to share a kit |
+| [docs/DATA_AND_EDITOR.md](docs/DATA_AND_EDITOR.md) | Content model, editor rules and palettes |
+| [docs/TEMPLATE_AUTHORING.md](docs/TEMPLATE_AUTHORING.md) | Adding a design |
+| [docs/RELEASING.md](docs/RELEASING.md) | Versions and releases |
+
+## Licence
+
+LicenseRef-Proprietary: all rights reserved. No licence file is included, so that creators' photos, copy and data are not licensed for reuse.

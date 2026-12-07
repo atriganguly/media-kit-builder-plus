@@ -1,0 +1,31 @@
+{
+  "standard": "1.0",
+  "name": "Media Kit Builder Plus",
+  "one_liner": "Media Kit Builder Plus is a template for a one-page creator media kit website with a PDF copy, hosted on GitHub Pages.",
+  "tagline": "",
+  "profile": "studio",
+  "type": "template",
+  "locale": "en-GB",
+  "repo": "atriganguly/media-kit-builder-plus",
+  "status": {
+    "stage": "stable",
+    "summary": "Released and available to copy; it ships with sample content that must be replaced before sharing.",
+    "verified_on": "2026-12-08"
+  },
+  "ledger": {
+    "works": [
+      "Build the site and an A4 PDF from one content file",
+      "Choose between six designs",
+      "Edit content and photos from the page itself, when an admin key is set",
+      "Update personal copies from the latest release"
+    ],
+    "not_yet": [],
+    "wont": [
+      "Run a server or database",
+      "Keep published rates private"
+    ]
+  },
+  "license": { "spdx": "LicenseRef-Proprietary" },
+  "jargon_allow": ["GitHub Pages", "PDF", "template"],
+  "limits": { "lane_a": 60, "total_warn": 400, "total_error": 700 }
+}
